@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>크라우드펀딩 광고비 계산기</title>
+<link href="https://cdn.jsdelivr.net/npm/pretendard@latest/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#FAFAF8;--surface:#FFFFFF;--surface2:#F4F3F0;
+  --text:#1A1A18;--text2:#6B6A65;--text3:#9E9D98;
+  --border:#E8E7E3;--border2:#D3D1C7;
+  --accent:#1D9E75;--accent-bg:#E1F5EE;--accent-dark:#085041;
+  --danger:#E24B4A;
+  --radius:10px;--radius-lg:14px;
+  --font:'Pretendard Variable','Pretendard',system-ui,-apple-system,sans-serif;
+}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--text);
+  min-height:100vh;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:520px;margin:0 auto;padding:2rem 1.25rem 4rem}
+.header{text-align:center;margin-bottom:2.5rem;padding-top:1rem}
+.header h1{font-size:22px;font-weight:600;letter-spacing:-0.3px;margin-bottom:6px}
+.header p{font-size:14px;color:var(--text2)}
+
+.section{margin-bottom:2rem}
+.section-title{
+  font-size:15px;font-weight:600;color:var(--text);
+  margin-bottom:1rem;padding-bottom:10px;
+  border-bottom:1.5px solid var(--text);
+  letter-spacing:-0.2px;
+}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px;letter-spacing:0.2px}
+.field input{
+  width:100%;font-size:15px;padding:11px 14px;
+  border:1px solid var(--border);border-radius:var(--radius);
+  background:var(--surface);color:var(--text);font-family:var(--font);
+  transition:border-color .15s,box-shadow .15s;
+}
+.field input::placeholder{color:var(--text3)}
+.field input:hover{border-color:var(--border2)}
+.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,158,117,0.1)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.result-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:1.5rem;margin-top:1rem;
+  text-align:center;
+  animation:fadeUp .25s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.result-label{font-size:12px;color:var(--text2);margin-bottom:4px;font-weight:500}
+.result-value{font-size:30px;font-weight:700;color:var(--text);letter-spacing:-0.5px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.detail-item{background:var(--surface2);border-radius:var(--radius);padding:12px 10px;text-align:center}
+.detail-item .dl{font-size:11px;color:var(--text2);margin-bottom:2px;font-weight:500}
+.detail-item .dv{font-size:15px;font-weight:600;color:var(--text);letter-spacing:-0.2px}
+.note{font-size:11px;color:var(--text3);margin-top:10px;text-align:center}
+
+.divider{height:1px;background:var(--border);margin:2rem 0}
+
+.sc-row{display:flex;gap:8px;align-items:flex-end;margin-bottom:14px}
+.sc-field{flex:1}
+.sc-field label{display:block;font-size:11px;font-weight:500;color:var(--text2);margin-bottom:4px}
+.sc-field input{
+  width:100%;font-size:14px;padding:9px 12px;
+  border:1px solid var(--border);border-radius:var(--radius);
+  background:var(--surface);color:var(--text);font-family:var(--font);
+  transition:border-color .15s,box-shadow .15s;
+}
+.sc-field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,158,117,0.1)}
+.add-btn{
+  padding:9px 18px;font-size:13px;font-weight:600;white-space:nowrap;
+  cursor:pointer;border:1.5px solid var(--text);border-radius:var(--radius);
+  background:var(--text);color:var(--bg);font-family:var(--font);
+  transition:opacity .15s;
+}
+.add-btn:hover{opacity:0.85}
+.add-btn:active{transform:scale(0.97)}
+
+.table-wrap{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);overflow:hidden;
+}
+.sc-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.sc-table th{
+  text-align:left;font-weight:600;font-size:11px;color:var(--text2);
+  padding:10px 12px;border-bottom:1px solid var(--border);
+  letter-spacing:0.3px;
+}
+.sc-table td{
+  padding:12px 12px;border-bottom:1px solid var(--border);color:var(--text);
+  font-variant-numeric:tabular-nums;
+}
+.sc-table tr:last-child td{border-bottom:none}
+.sc-table .num{text-align:right}
+.sc-table .c1{width:30%}
+.sc-table .c2{width:22%}
+.sc-table .c3{width:40%}
+.sc-table .c4{width:8%}
+.del-btn{
+  cursor:pointer;color:var(--text3);border:none;background:none;
+  font-size:16px;padding:0;line-height:1;font-family:var(--font);
+  transition:color .15s;
+}
+.del-btn:hover{color:var(--danger)}
+.empty-msg{text-align:center;color:var(--text3);font-size:13px;padding:2rem 0}
+
+.footer{text-align:center;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+.footer p{font-size:11px;color:var(--text3)}
+
+@media(max-width:480px){
+  .page{padding:1.5rem 1rem 3rem}
+  .header h1{font-size:20px}
+  .result-value{font-size:26px}
+  .sc-row{flex-wrap:wrap}
+  .sc-field{min-width:calc(50% - 4px)}
+  .add-btn{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>크라우드펀딩 광고비 계산기</h1>
+    <p>알림 신청 광고비와 본펀딩 판매당 광고비를 계산합니다</p>
+  </div>
+
+  <div class="section">
+    <p class="section-title">알림 신청 광고비</p>
+    <div class="row2">
+      <div class="field"><label>알림 신청 목표</label><input type="text" id="goal" placeholder="1,000" inputmode="numeric"></div>
+      <div class="field"><label>현재 알림 신청 수</label><input type="text" id="current" placeholder="350" inputmode="numeric"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>광고 남은 기간 (일)</label><input type="text" id="days" placeholder="14" inputmode="numeric"></div>
+      <div class="field"><label>알림 신청 CPA (원)</label><input type="text" id="cpa" placeholder="5,000" inputmode="numeric"></div>
+    </div>
+    <div class="result-card" id="r1" style="display:none;">
+      <p class="result-label">추가 필요 광고비</p>
+      <p class="result-value" id="totalCost">-</p>
+      <div class="detail-grid">
+        <div class="detail-item"><p class="dl">남은 알림 신청</p><p class="dv" id="remaining">-</p></div>
+        <div class="detail-item"><p class="dl">일평균 필요 신청</p><p class="dv" id="dailyTarget">-</p></div>
+        <div class="detail-item"><p class="dl">총 필요 건수</p><p class="dv" id="cpaCount">-</p></div>
+      </div>
+      <p class="note" id="note1"></p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <p class="section-title">본펀딩 판매당 광고비 시나리오</p>
+    <div class="sc-row">
+      <div class="sc-field"><label>오픈예정 CPA (원)</label><input type="text" id="scCpa" placeholder="5,000" inputmode="numeric"></div>
+      <div class="sc-field"><label>예상 전환율 (%)</label><input type="text" id="scCvr" placeholder="10" inputmode="decimal"></div>
+      <button class="add-btn" id="addBtn">추가</button>
+    </div>
+    <div class="table-wrap">
+      <table class="sc-table">
+        <thead><tr>
+          <th class="c1 num">오픈예정 CPA</th>
+          <th class="c2 num">전환율</th>
+          <th class="c3 num">추산 광고비 (1건당)</th>
+          <th class="c4"></th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty-msg" id="emptyMsg">CPA와 전환율을 입력해 시나리오를 추가하세요</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>숫자를 입력하면 자동으로 계산됩니다</p>
+  </div>
+
+</div>
+
+<script>
+var rows=[];
+function pn(s){return parseInt(String(s).replace(/[^0-9]/g,''),10)||0;}
+function pf(s){return parseFloat(String(s).replace(/[^0-9.]/g,''))||0;}
+function fw(n){
+  if(n>=100000000) return '\u20A9'+(n/100000000).toFixed(1).replace(/\.0$/,'')+'\uC5B5';
+  if(n>=10000) return '\u20A9'+Math.round(n/10000).toLocaleString()+'\uB9CC';
+  return '\u20A9'+n.toLocaleString('ko-KR',{maximumFractionDigits:1});
+}
+function fn(n){return Math.round(n).toLocaleString();}
+
+function calcTop(){
+  var goal=pn(document.getElementById('goal').value);
+  var cur=pn(document.getElementById('current').value);
+  var days=pn(document.getElementById('days').value);
+  var cpa=pn(document.getElementById('cpa').value);
+  var rem=Math.max(goal-cur,0);
+  var total=rem*cpa;
+  var daily=days>0?Math.ceil(rem/days):rem;
+  var dc=days>0?Math.round(total/days):total;
+  var r1=document.getElementById('r1');
+  if(goal&&cpa){
+    r1.style.display='block';
+    document.getElementById('remaining').textContent=fn(rem)+'\uBA85';
+    document.getElementById('totalCost').textContent=fw(total);
+    document.getElementById('dailyTarget').textContent=fn(daily)+'\uBA85';
+    document.getElementById('cpaCount').textContent=fn(rem)+'\uAC74';
+    var n1='';
+    if(rem===0) n1='\uC774\uBBF8 \uBAA9\uD45C\uB97C \uB2EC\uC131\uD588\uC2B5\uB2C8\uB2E4!';
+    else if(!days) n1='\uB0A8\uC740 \uAE30\uAC04\uC744 \uC785\uB825\uD558\uBA74 \uC77C\uBCC4 \uBAA9\uD45C\uB97C \uACC4\uC0B0\uD569\uB2C8\uB2E4.';
+    document.getElementById('note1').textContent=n1;
+  } else {r1.style.display='none';}
+}
+
+function render(){
+  var tb=document.getElementById('tbody');
+  var em=document.getElementById('emptyMsg');
+  if(!rows.length){tb.innerHTML='';em.style.display='block';return;}
+  em.style.display='none';
+  var html='';
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i];
+    var cvr=r.cvr/100;
+    var costPerSale=cvr>0?Math.round(r.cpa/cvr*10)/10:0;
+    html+='<tr><td class="num">'+fn(r.cpa)+'</td><td class="num">'+r.cvr+'%</td><td class="num">'+fw(costPerSale)+'</td><td><button class="del-btn" data-i="'+i+'">&#215;</button></td></tr>';
+  }
+  tb.innerHTML=html;
+  tb.querySelectorAll('.del-btn').forEach(function(b){
+    b.addEventListener('click',function(){
+      rows.splice(parseInt(this.getAttribute('data-i')),1);
+      render();
+    });
+  });
+}
+
+function fmtInput(el){
+  if(el.id==='scCvr'){el.value=el.value.replace(/[^0-9.]/g,'');return;}
+  var raw=el.value.replace(/[^0-9]/g,'');
+  el.value=raw?parseInt(raw,10).toLocaleString():'';
+}
+
+document.querySelectorAll('#goal,#current,#days,#cpa').forEach(function(el){
+  el.addEventListener('input',function(){fmtInput(this);calcTop();});
+});
+document.getElementById('scCpa').addEventListener('input',function(){fmtInput(this);});
+document.getElementById('scCvr').addEventListener('input',function(){fmtInput(this);});
+
+function addRow(){
+  var cpa=pn(document.getElementById('scCpa').value);
+  var cvr=pf(document.getElementById('scCvr').value);
+  if(!cpa||!cvr) return;
+  rows.push({cpa:cpa,cvr:cvr});
+  document.getElementById('scCpa').value='';
+  document.getElementById('scCvr').value='';
+  render();
+  document.getElementById('scCpa').focus();
+}
+
+document.getElementById('addBtn').addEventListener('click',addRow);
+document.getElementById('scCvr').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addRow();}});
+document.getElementById('scCpa').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('scCvr').focus();}});
+</script>
+</body>
+</html>
