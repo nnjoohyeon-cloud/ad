@@ -177,6 +177,30 @@ body{
     </div>
   </div>
 
+  <div class="divider"></div>
+
+  <div class="section">
+    <p class="section-title">목표 펀딩액 달성 계산</p>
+    <div class="row2">
+      <div class="field"><label>목표 펀딩액 (원)</label><input type="text" id="fundGoal" placeholder="10,000,000" inputmode="numeric"></div>
+      <div class="field"><label>평균 객단가 (원)</label><input type="text" id="avgPrice" placeholder="39,000" inputmode="numeric"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>예상 CPA (원)</label><input type="text" id="fundCpa" placeholder="5,000" inputmode="numeric"></div>
+      <div class="field"><label>예상 전환율 (%)</label><input type="text" id="fundCvr" placeholder="10" inputmode="decimal"></div>
+    </div>
+    <div class="result-card" id="r3" style="display:none;">
+      <p class="result-label">필요 광고비</p>
+      <p class="result-value" id="fundAdCost">-</p>
+      <div class="detail-grid">
+        <div class="detail-item"><p class="dl">필요 판매 수</p><p class="dv" id="fundSales">-</p></div>
+        <div class="detail-item"><p class="dl">필요 알림 신청</p><p class="dv" id="fundNoti">-</p></div>
+        <div class="detail-item"><p class="dl">판매당 광고비</p><p class="dv" id="fundCac">-</p></div>
+      </div>
+      <p class="note" id="note3"></p>
+    </div>
+  </div>
+
   <div class="footer">
     <p>숫자를 입력하면 자동으로 계산됩니다</p>
   </div>
@@ -264,6 +288,46 @@ function addRow(){
 document.getElementById('addBtn').addEventListener('click',addRow);
 document.getElementById('scCvr').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addRow();}});
 document.getElementById('scCpa').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('scCvr').focus();}});
+
+function calcFund(){
+  var fundGoal=pn(document.getElementById('fundGoal').value);
+  var avgPrice=pn(document.getElementById('avgPrice').value);
+  var fundCpa=pn(document.getElementById('fundCpa').value);
+  var fundCvr=pf(document.getElementById('fundCvr').value);
+  var r3=document.getElementById('r3');
+  if(fundGoal&&avgPrice){
+    var sales=Math.ceil(fundGoal/avgPrice);
+    document.getElementById('fundSales').textContent=fn(sales)+'\uAC74';
+    if(fundCvr>0){
+      var noti=Math.ceil(sales/(fundCvr/100));
+      document.getElementById('fundNoti').textContent=fn(noti)+'\uBA85';
+      if(fundCpa>0){
+        var totalAd=noti*fundCpa;
+        var cac=Math.round(totalAd/sales);
+        document.getElementById('fundAdCost').textContent=fw(totalAd);
+        document.getElementById('fundCac').textContent=fw(cac);
+        var n3='';
+        if(cac>avgPrice) n3='\uD310\uB9E4\uB2F9 \uAD11\uACE0\uBE44\uAC00 \uAC1D\uB2E8\uAC00\uBCF4\uB2E4 \uB192\uC2B5\uB2C8\uB2E4. CPA \uB610\uB294 \uC804\uD658\uC728 \uAC1C\uC120\uC774 \uD544\uC694\uD569\uB2C8\uB2E4.';
+        document.getElementById('note3').textContent=n3;
+      } else {
+        document.getElementById('fundAdCost').textContent='-';
+        document.getElementById('fundCac').textContent='-';
+        document.getElementById('note3').textContent='CPA\uB97C \uC785\uB825\uD558\uBA74 \uAD11\uACE0\uBE44\uB97C \uACC4\uC0B0\uD569\uB2C8\uB2E4.';
+      }
+    } else {
+      document.getElementById('fundNoti').textContent='-';
+      document.getElementById('fundAdCost').textContent='-';
+      document.getElementById('fundCac').textContent='-';
+      document.getElementById('note3').textContent='\uC804\uD658\uC728\uC744 \uC785\uB825\uD558\uBA74 \uD544\uC694 \uC54C\uB9BC \uC2E0\uCCAD \uC218\uB97C \uACC4\uC0B0\uD569\uB2C8\uB2E4.';
+    }
+    r3.style.display='block';
+  } else {r3.style.display='none';}
+}
+
+document.querySelectorAll('#fundGoal,#fundCpa,#avgPrice').forEach(function(el){
+  el.addEventListener('input',function(){fmtInput(this);calcFund();});
+});
+document.getElementById('fundCvr').addEventListener('input',function(){fmtInput(this);calcFund();});
 </script>
 </body>
 </html>
